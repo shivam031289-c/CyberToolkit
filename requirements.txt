@@ -1,0 +1,4 @@
+# CyberToolkit dependencies
+# Core app uses only the Python standard library.
+# Optional (dev/testing):
+pytest>=7.4.0
