@@ -3,12 +3,15 @@
 main.py
 -------
 Application entry point (early scaffold).
+Now hands off control to menu.py.
 """
+
+import menu
 
 
 def main():
     print("CyberToolkit - starting up...")
-    print("(Framework under construction - menu system not wired yet.)")
+    menu.main_menu()
 
 
 if __name__ == "__main__":
