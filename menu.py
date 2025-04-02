@@ -1,25 +1,30 @@
 """
 menu.py
 -------
-Navigation and presentation layer (early scaffold).
-No tools wired yet - proves out the main menu loop only.
+Navigation and presentation layer.
+Now using the utils layer for consistent display.
+No tools wired yet.
 """
+
+from utils import formatter, helpers
 
 
 def main_menu():
-    while True:
-        print("\n=== MAIN MENU ===")
-        print("1. Network Tools (coming soon)")
-        print("2. Security Tools (coming soon)")
-        print("3. Analysis Tools (coming soon)")
-        print("0. Exit")
+    options = [
+        ("1", "Network Tools"),
+        ("2", "Security Tools"),
+        ("3", "Analysis Tools"),
+        ("0", "Exit"),
+    ]
 
-        choice = input("Select an option: ").strip()
+    while True:
+        print(formatter.format_menu("MAIN MENU", options))
+        choice = helpers.safe_input("Select an option: ")
 
         if choice == "0":
-            print("Goodbye!")
+            print("\nGoodbye!")
             return
         elif choice in ("1", "2", "3"):
-            print("This section is not implemented yet.")
+            print(formatter.format_error("This section is not implemented yet."))
         else:
-            print("Invalid option.")
+            print(formatter.format_error("Invalid option."))
