@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""
+shivam
+------
+Custom launcher for CyberToolkit.
+
+Instead of running:
+    python3 main.py
+
+You can run:
+    ./shivam
+
+This file is just a thin wrapper around main.py, kept separate so the
+"real" entry point logic stays in main.py while this gives the
+application a personal, memorable command name.
+"""
+
+import main
+
+if __name__ == "__main__":
+    main.main()
