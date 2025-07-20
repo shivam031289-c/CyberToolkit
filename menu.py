@@ -2,11 +2,34 @@
 menu.py
 -------
 Navigation and presentation layer.
-Now using the utils layer for consistent display.
-No tools wired yet.
+
+Ping is now wired in - the first fully working end-to-end tool.
+Security and Analysis menus are still placeholders.
 """
 
 from utils import formatter, helpers
+from network import ping
+
+
+def _network_menu():
+    options = [
+        ("1", "Ping"),
+        ("0", "Back to Main Menu"),
+    ]
+
+    while True:
+        print(formatter.format_menu("NETWORK TOOLS", options))
+        choice = helpers.safe_input("Select an option: ")
+
+        if choice == "1":
+            target = helpers.safe_input("Target host/IP: ")
+            result = ping.run(target)
+            print(formatter.format_result(result))
+            input("\nPress Enter to return to the menu...")
+        elif choice == "0":
+            return
+        else:
+            print(formatter.format_error("Invalid option."))
 
 
 def main_menu():
@@ -21,10 +44,12 @@ def main_menu():
         print(formatter.format_menu("MAIN MENU", options))
         choice = helpers.safe_input("Select an option: ")
 
-        if choice == "0":
+        if choice == "1":
+            _network_menu()
+        elif choice in ("2", "3"):
+            print(formatter.format_error("This section is not implemented yet."))
+        elif choice == "0":
             print("\nGoodbye!")
             return
-        elif choice in ("1", "2", "3"):
-            print(formatter.format_error("This section is not implemented yet."))
         else:
             print(formatter.format_error("Invalid option."))
