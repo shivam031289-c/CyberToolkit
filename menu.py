@@ -3,12 +3,33 @@ menu.py
 -------
 Navigation and presentation layer.
 
-Ping is now wired in - the first fully working end-to-end tool.
-Security and Analysis menus are still placeholders.
+Every successful tool result can now optionally be saved as a
+human-readable report and/or exported to JSON/CSV/TXT.
 """
 
 from utils import formatter, helpers
 from network import ping
+from reports import report_generator, exporter
+
+_session_results = []
+
+
+def _handle_result(result: dict):
+    print(formatter.format_result(result))
+    _session_results.append(result)
+
+    if result.get("status") == "success":
+        if helpers.confirm("Save this result to a report?"):
+            path = report_generator.generate_report(result)
+            print(f"  -> Report saved: {path}")
+
+        if helpers.confirm("Export this result to a file?"):
+            fmt = helpers.safe_input("  Format (json/csv/txt) [json]: ").lower() or "json"
+            try:
+                path = exporter.export(result, fmt)
+                print(f"  -> Exported: {path}")
+            except ValueError as exc:
+                print(formatter.format_error(str(exc)))
 
 
 def _network_menu():
@@ -23,8 +44,7 @@ def _network_menu():
 
         if choice == "1":
             target = helpers.safe_input("Target host/IP: ")
-            result = ping.run(target)
-            print(formatter.format_result(result))
+            _handle_result(ping.run(target))
             input("\nPress Enter to return to the menu...")
         elif choice == "0":
             return
