@@ -1,19 +1,28 @@
 """
 menu.py
 -------
-Navigation and presentation layer.
-
-Every successful tool result can now optionally be saved as a
-human-readable report and/or exported to JSON/CSV/TXT.
+Navigation and presentation layer. Handles the main menu, category
+menus, and user input collection for each tool. Tool implementation
+details do NOT live here - this module only calls into tool modules
+and displays whatever structured result they return.
 """
 
-from utils import formatter, helpers
-from network import ping
+from utils import helpers, formatter, logger
+from network import (
+    ping, traceroute, dnslookup, whoislookup,
+    portscanner, headers, sslchecker, networkinginfo,
+)
 from reports import report_generator, exporter
 
+log = logger.get_logger("menu")
+
+# Session history of results, used for reporting/exporting/analysis
 _session_results = []
 
 
+# ---------------------------------------------------------------------------
+# Shared display / post-result actions
+# ---------------------------------------------------------------------------
 def _handle_result(result: dict):
     print(formatter.format_result(result))
     _session_results.append(result)
@@ -24,7 +33,9 @@ def _handle_result(result: dict):
             print(f"  -> Report saved: {path}")
 
         if helpers.confirm("Export this result to a file?"):
-            fmt = helpers.safe_input("  Format (json/csv/txt) [json]: ").lower() or "json"
+            fmt = helpers.safe_input(
+                "  Format (json/csv/txt) [json]: "
+            ).lower() or "json"
             try:
                 path = exporter.export(result, fmt)
                 print(f"  -> Exported: {path}")
@@ -32,9 +43,23 @@ def _handle_result(result: dict):
                 print(formatter.format_error(str(exc)))
 
 
+def _pause():
+    input("\nPress Enter to return to the menu...")
+
+
+# ---------------------------------------------------------------------------
+# Network menu
+# ---------------------------------------------------------------------------
 def _network_menu():
     options = [
         ("1", "Ping"),
+        ("2", "Traceroute"),
+        ("3", "DNS Lookup"),
+        ("4", "WHOIS Lookup"),
+        ("5", "Port Scanner"),
+        ("6", "HTTP Headers"),
+        ("7", "SSL Checker"),
+        ("8", "Local Networking Info"),
         ("0", "Back to Main Menu"),
     ]
 
@@ -45,13 +70,62 @@ def _network_menu():
         if choice == "1":
             target = helpers.safe_input("Target host/IP: ")
             _handle_result(ping.run(target))
-            input("\nPress Enter to return to the menu...")
+            _pause()
+        elif choice == "2":
+            target = helpers.safe_input("Target host/IP: ")
+            _handle_result(traceroute.run(target))
+            _pause()
+        elif choice == "3":
+            target = helpers.safe_input("Hostname to resolve: ")
+            _handle_result(dnslookup.run(target))
+            _pause()
+        elif choice == "4":
+            target = helpers.safe_input("Domain (e.g. example.com): ")
+            _handle_result(whoislookup.run(target))
+            _pause()
+        elif choice == "5":
+            target = helpers.safe_input("Target host/IP: ")
+            start = helpers.safe_input("Start port [1]: ") or "1"
+            end = helpers.safe_input("End port [1024]: ") or "1024"
+            print("[!] Only scan systems you own or are authorized to test.")
+            try:
+                _handle_result(portscanner.run(target, int(start), int(end)))
+            except ValueError:
+                print(formatter.format_error("Ports must be numeric."))
+            _pause()
+        elif choice == "6":
+            url = helpers.safe_input("URL: ")
+            _handle_result(headers.run(url))
+            _pause()
+        elif choice == "7":
+            host = helpers.safe_input("Host (e.g. example.com): ")
+            _handle_result(sslchecker.run(host))
+            _pause()
+        elif choice == "8":
+            _handle_result(networkinginfo.run())
+            _pause()
         elif choice == "0":
             return
         else:
             print(formatter.format_error("Invalid option."))
 
 
+# ---------------------------------------------------------------------------
+# Security menu
+# ---------------------------------------------------------------------------
+def _security_menu():
+    print(formatter.format_error("This section is not implemented yet."))
+
+
+
+def _analysis_menu():
+    print(formatter.format_error("This section is not implemented yet."))
+
+
+
+# ---------------------------------------------------------------------------
+# Main menu
+# ---------------------------------------------------------------------------
 def main_menu():
     options = [
         ("1", "Network Tools"),
@@ -61,14 +135,17 @@ def main_menu():
     ]
 
     while True:
-        print(formatter.format_menu("MAIN MENU", options))
+        print(formatter.format_menu(f"MAIN MENU", options))
         choice = helpers.safe_input("Select an option: ")
 
         if choice == "1":
             _network_menu()
-        elif choice in ("2", "3"):
-            print(formatter.format_error("This section is not implemented yet."))
+        elif choice == "2":
+            _security_menu()
+        elif choice == "3":
+            _analysis_menu()
         elif choice == "0":
+            log.info("User exited via main menu.")
             print("\nGoodbye!")
             return
         else:
