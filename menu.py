@@ -12,6 +12,7 @@ from network import (
     ping, traceroute, dnslookup, whoislookup,
     portscanner, headers, sslchecker, networkinginfo,
 )
+from security import hashgenerator, filehash, passwordchecker, encoder, decoder
 from reports import report_generator, exporter
 
 log = logger.get_logger("menu")
@@ -114,7 +115,49 @@ def _network_menu():
 # Security menu
 # ---------------------------------------------------------------------------
 def _security_menu():
-    print(formatter.format_error("This section is not implemented yet."))
+    options = [
+        ("1", "Hash Generator (text)"),
+        ("2", "File Hash"),
+        ("3", "Password Strength Checker"),
+        ("4", "Encoder"),
+        ("5", "Decoder"),
+        ("0", "Back to Main Menu"),
+    ]
+
+    while True:
+        print(formatter.format_menu("SECURITY TOOLS", options))
+        choice = helpers.safe_input("Select an option: ")
+
+        if choice == "1":
+            text = helpers.safe_input("Text to hash: ")
+            _handle_result(hashgenerator.run(text))
+            input("\nPress Enter to return to the menu...")
+        elif choice == "2":
+            path = helpers.safe_input("File path: ")
+            _handle_result(filehash.run(path))
+            input("\nPress Enter to return to the menu...")
+        elif choice == "3":
+            import getpass
+            try:
+                pw = getpass.getpass("Password to evaluate (hidden input): ")
+            except Exception:
+                pw = helpers.safe_input("Password to evaluate: ")
+            _handle_result(passwordchecker.run(pw))
+            input("\nPress Enter to return to the menu...")
+        elif choice == "4":
+            text = helpers.safe_input("Text to encode: ")
+            fmt = helpers.safe_input("Format (base64/hex/url): ")
+            _handle_result(encoder.run(text, fmt))
+            input("\nPress Enter to return to the menu...")
+        elif choice == "5":
+            text = helpers.safe_input("Text to decode: ")
+            fmt = helpers.safe_input("Format (base64/hex/url): ")
+            _handle_result(decoder.run(text, fmt))
+            input("\nPress Enter to return to the menu...")
+        elif choice == "0":
+            return
+        else:
+            print(formatter.format_error("Invalid option."))
 
 
 
