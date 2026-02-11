@@ -13,6 +13,7 @@ from network import (
     portscanner, headers, sslchecker, networkinginfo,
 )
 from security import hashgenerator, filehash, passwordchecker, encoder, decoder
+from analysis import loganalyzer, ipinfo, result_analyzer
 from reports import report_generator, exporter
 
 log = logger.get_logger("menu")
@@ -131,11 +132,11 @@ def _security_menu():
         if choice == "1":
             text = helpers.safe_input("Text to hash: ")
             _handle_result(hashgenerator.run(text))
-            input("\nPress Enter to return to the menu...")
+            _pause()
         elif choice == "2":
             path = helpers.safe_input("File path: ")
             _handle_result(filehash.run(path))
-            input("\nPress Enter to return to the menu...")
+            _pause()
         elif choice == "3":
             import getpass
             try:
@@ -143,27 +144,56 @@ def _security_menu():
             except Exception:
                 pw = helpers.safe_input("Password to evaluate: ")
             _handle_result(passwordchecker.run(pw))
-            input("\nPress Enter to return to the menu...")
+            _pause()
         elif choice == "4":
             text = helpers.safe_input("Text to encode: ")
             fmt = helpers.safe_input("Format (base64/hex/url): ")
             _handle_result(encoder.run(text, fmt))
-            input("\nPress Enter to return to the menu...")
+            _pause()
         elif choice == "5":
             text = helpers.safe_input("Text to decode: ")
             fmt = helpers.safe_input("Format (base64/hex/url): ")
             _handle_result(decoder.run(text, fmt))
-            input("\nPress Enter to return to the menu...")
+            _pause()
         elif choice == "0":
             return
         else:
             print(formatter.format_error("Invalid option."))
 
 
-
+# ---------------------------------------------------------------------------
+# Analysis menu
+# ---------------------------------------------------------------------------
 def _analysis_menu():
-    print(formatter.format_error("This section is not implemented yet."))
+    options = [
+        ("1", "Log Analyzer"),
+        ("2", "IP Info"),
+        ("3", "Analyze Session Results"),
+        ("0", "Back to Main Menu"),
+    ]
 
+    while True:
+        print(formatter.format_menu("ANALYSIS TOOLS", options))
+        choice = helpers.safe_input("Select an option: ")
+
+        if choice == "1":
+            path = helpers.safe_input("Log file path: ")
+            _handle_result(loganalyzer.run(path))
+            _pause()
+        elif choice == "2":
+            ip = helpers.safe_input("IP address: ")
+            _handle_result(ipinfo.run(ip))
+            _pause()
+        elif choice == "3":
+            if not _session_results:
+                print(formatter.format_error("No results in this session yet."))
+            else:
+                _handle_result(result_analyzer.run(_session_results))
+            _pause()
+        elif choice == "0":
+            return
+        else:
+            print(formatter.format_error("Invalid option."))
 
 
 # ---------------------------------------------------------------------------
