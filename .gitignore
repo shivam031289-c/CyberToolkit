@@ -16,3 +16,6 @@ reports/*.txt
 .idea/
 .DS_Store
 .pytest_cache/
+
+# Runtime artifacts refined in STEP 14
+reports/*.txt
