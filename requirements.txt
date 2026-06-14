@@ -1,4 +1,10 @@
 # CyberToolkit dependencies
-# Core app uses only the Python standard library.
-# Optional (dev/testing):
+#
+# CyberToolkit is built almost entirely on the Python standard library
+# (socket, ssl, hashlib, subprocess, urllib, ipaddress, logging, csv,
+# json) so there are no required third-party runtime dependencies.
+#
+# The packages below are optional / development-only.
+
+# --- Development / testing (optional) ---
 pytest>=7.4.0
